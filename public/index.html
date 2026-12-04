@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returns Processing Portal</title>
+<style>
+:root{
+  --canvas:#f5f5f5;
+  --surface:#ffffff;
+  --surface-alt:#fafafa;
+  --stroke:#e0e0e0;
+  --stroke-strong:#c7c7c7;
+  --ink:#1b1b1b;
+  --ink-2:#5c5c5c;
+  --ink-3:#8a8a8a;
+  --brand:#0f6cbd;
+  --brand-hover:#115ea3;
+  --brand-soft:#eef4fb;
+  --green:#0e700e;
+  --green-soft:#e7f3e7;
+  --amber:#a44900;
+  --amber-soft:#fdf1e4;
+  --red:#b10e1c;
+  --red-soft:#fdeceb;
+  --shadow:0 1.6px 3.6px rgba(0,0,0,.08), 0 .3px .9px rgba(0,0,0,.06);
+  --shadow-lg:0 6.4px 14.4px rgba(0,0,0,.10), 0 1.2px 3.6px rgba(0,0,0,.07);
+  --r:6px;
+  --nav-w:236px;
+}
+:root:not([data-theme="light"]){ }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --canvas:#141414; --surface:#1f1f1f; --surface-alt:#262626;
+    --stroke:#333333; --stroke-strong:#4a4a4a;
+    --ink:#f0f0f0; --ink-2:#bdbdbd; --ink-3:#8f8f8f;
+    --brand:#479ef5; --brand-hover:#62abf5; --brand-soft:#0d2b45;
+    --green:#5ec75e; --green-soft:#12290f;
+    --amber:#e09b4a; --amber-soft:#3a2408;
+    --red:#f1707b; --red-soft:#3d1113;
+    --shadow:0 1.6px 3.6px rgba(0,0,0,.3);
+    --shadow-lg:0 6.4px 14.4px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --canvas:#141414; --surface:#1f1f1f; --surface-alt:#262626;
+  --stroke:#333333; --stroke-strong:#4a4a4a;
+  --ink:#f0f0f0; --ink-2:#bdbdbd; --ink-3:#8f8f8f;
+  --brand:#479ef5; --brand-hover:#62abf5; --brand-soft:#0d2b45;
+  --green:#5ec75e; --green-soft:#12290f;
+  --amber:#e09b4a; --amber-soft:#3a2408;
+  --red:#f1707b; --red-soft:#3d1113;
+  --shadow:0 1.6px 3.6px rgba(0,0,0,.3);
+  --shadow-lg:0 6.4px 14.4px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--canvas); color:var(--ink);
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:14px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",system-ui,sans-serif;font-weight:600;margin:0}
+h1{font-size:20px;letter-spacing:-.01em}
+h2{font-size:16px}
+h3{font-size:13px;color:var(--ink-2);font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:3px}
+
+/* ---------- shell ---------- */
+.shell{display:flex;min-height:100vh}
+.nav{
+  width:var(--nav-w);flex:0 0 var(--nav-w);background:var(--surface);
+  border-right:1px solid var(--stroke);display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.brand{padding:16px 16px 12px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--stroke)}
+.brand .glyph{width:30px;height:30px;border-radius:5px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.brand .t{font-weight:600;font-size:14px;line-height:1.2}
+.brand .s{font-size:11px;color:var(--ink-3)}
+.navlist{padding:8px;overflow:auto;flex:1}
+.navgroup{padding:12px 10px 4px;font-size:11px;color:var(--ink-3);font-weight:600}
+.navbtn{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:none;border:0;padding:8px 10px;border-radius:var(--r);cursor:pointer;color:var(--ink);
+  position:relative;
+}
+.navbtn:hover{background:var(--surface-alt)}
+.navbtn[aria-current="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.navbtn[aria-current="true"]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--brand)}
+.navbtn .ic{width:18px;text-align:center;opacity:.9}
+.navbtn .badge{margin-left:auto;font-size:11px;background:var(--red-soft);color:var(--red);padding:1px 6px;border-radius:9px;font-weight:600}
+.navfoot{padding:10px 12px;border-top:1px solid var(--stroke);font-size:11px;color:var(--ink-3)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--stroke);
+  padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.topbar .grow{flex:1}
+.content{padding:20px;max-width:1280px;width:100%}
+.hamburger{display:none}
+
+/* ---------- controls ---------- */
+.btn{
+  background:var(--surface);border:1px solid var(--stroke-strong);border-radius:var(--r);
+  padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:var(--surface-alt)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.btn.subtle{border-color:transparent;background:transparent}
+.btn.subtle:hover{background:var(--surface-alt)}
+.btn.danger{color:var(--red);border-color:var(--stroke-strong)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 8px;font-size:12px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:12px;font-weight:600;color:var(--ink-2)}
+.field .hint{font-size:11px;color:var(--ink-3)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],select,textarea{
+  background:var(--surface);border:1px solid var(--stroke-strong);border-bottom-width:1px;
+  border-radius:var(--r);padding:7px 10px;width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 1px 0 0 var(--brand)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 180px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--stroke-strong);border-radius:var(--r);overflow:hidden}
+.seg button{background:var(--surface);border:0;padding:5px 11px;cursor:pointer;border-right:1px solid var(--stroke)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);box-shadow:var(--shadow)}
+.card .hd{padding:12px 16px;border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .hd .grow{flex:1}
+.card .bd{padding:16px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(178px,1fr))}
+.kpi{background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--ink-2);font-weight:600}
+.kpi .v{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:4px;font-family:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",sans-serif}
+.kpi .d{font-size:12px;color:var(--ink-3)}
+.kpi.accent{border-left:3px solid var(--brand)}
+.kpi.warn{border-left:3px solid var(--red)}
+
+/* ---------- backlog ledger (hero) ---------- */
+.ledger{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+.lcol{
+  flex:0 0 132px;background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);
+  padding:10px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;text-align:left;
+}
+.lcol:hover{box-shadow:var(--shadow-lg)}
+.lcol .d{font-size:12px;font-weight:600}
+.lcol .age{font-size:11px;color:var(--ink-3)}
+.lcol .n{font-size:26px;font-weight:600;line-height:1.2;margin-top:6px}
+.lcol .sub{font-size:11px;color:var(--ink-2)}
+.lcol .prog{height:4px;background:var(--stroke);border-radius:2px;margin-top:8px;overflow:hidden}
+.lcol .prog i{display:block;height:100%;background:var(--brand)}
+.lcol.g{border-top:3px solid var(--green)}
+.lcol.y{border-top:3px solid var(--amber)}
+.lcol.r{border-top:3px solid var(--red)}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--stroke);white-space:nowrap}
+th{font-size:12px;color:var(--ink-2);font-weight:600;background:var(--surface-alt);position:sticky;top:0}
+th.num,td.num{text-align:right}
+tbody tr:hover{background:var(--surface-alt)}
+tfoot td{font-weight:600;background:var(--surface-alt)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 9px;border-radius:10px}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.y{background:var(--amber-soft);color:var(--amber)}
+.pill.r{background:var(--red-soft);color:var(--red)}
+.pill.n{background:var(--surface-alt);color:var(--ink-2)}
+.bar{height:6px;border-radius:3px;background:var(--stroke);min-width:60px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand)}
+
+/* ---------- charts ---------- */
+.charts{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+svg .axis{stroke:var(--stroke);stroke-width:1}
+svg .gl{stroke:var(--stroke);stroke-width:1;stroke-dasharray:2 3}
+svg text{fill:var(--ink-2);font-size:10px;font-family:inherit}
+svg .lbl{fill:var(--ink-3)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap;margin-top:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
+
+/* ---------- misc ---------- */
+.empty{padding:34px 16px;text-align:center;color:var(--ink-2)}
+.empty .big{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.msg{padding:9px 12px;border-radius:var(--r);font-size:13px;margin-bottom:12px;display:none}
+.msg.show{display:block}
+.msg.err{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+.msg.ok{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+.msg.info{background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand)}
+.two{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:14px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:14px}
+.view{display:none}
+.view.active{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--surface-alt);border:1px solid var(--stroke);border-radius:12px;padding:3px 6px 3px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px}
+.chip button{border:0;background:none;cursor:pointer;color:var(--ink-3);padding:0 3px;font-size:13px;line-height:1}
+.chip button:hover{color:var(--red)}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12px}
+dialog{border:0;border-radius:8px;padding:0;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg);max-width:min(560px,94vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog .hd{padding:14px 18px;border-bottom:1px solid var(--stroke);display:flex;align-items:center}
+dialog .bd{padding:18px;max-height:60vh;overflow:auto}
+dialog .ft{padding:12px 18px;border-top:1px solid var(--stroke);display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;right:18px;bottom:18px;z-index:99;background:var(--surface);border:1px solid var(--stroke);border-left:3px solid var(--green);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:11px 15px;font-size:13px;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;max-width:320px}
+.toast.show{opacity:1;transform:none}
+.toast.bad{border-left-color:var(--red)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid .dow{font-size:11px;color:var(--ink-3);text-align:center;font-weight:600;padding:4px 0}
+.cell{border:1px solid var(--stroke);border-radius:4px;min-height:62px;padding:5px 6px;background:var(--surface);font-size:11px;position:relative}
+.cell.out{opacity:.35}
+.cell .dn{color:var(--ink-3)}
+.cell .rc{font-size:15px;font-weight:600;margin-top:2px}
+.cell .cc{color:var(--green)}
+.cell.today{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.tot{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.tot b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+@media (max-width:920px){ .two{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .nav{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .18s;box-shadow:var(--shadow-lg)}
+  .nav.open{transform:none}
+  .hamburger{display:inline-flex}
+  .content{padding:14px}
+  .topbar{padding:8px 12px}
+  th,td{padding:7px 9px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="nav" id="nav">
+    <div class="brand">
+      <div class="glyph">▣</div>
+      <div><div class="t">Returns Processing</div><div class="s" id="siteSub">Warehouse operations</div></div>
+    </div>
+    <div class="navlist" id="navlist"></div>
+    <div class="navfoot" id="navfoot">Local session</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn subtle hamburger" id="menuBtn" aria-label="Show navigation">☰</button>
+      <h1 id="viewTitle">Dashboard</h1>
+      <div class="grow"></div>
+      <label class="field" style="margin:0;flex-direction:row;align-items:center;gap:6px">
+        <span style="font-size:12px;color:var(--ink-2);font-weight:600">Signed in as</span>
+        <input type="text" id="whoName" style="width:130px" placeholder="Your name">
+        <select id="whoRole" style="width:135px" title="Role controls what you can do">
+          <option>Employee</option><option>Supervisor</option><option selected>Manager</option><option>Administrator</option>
+        </select>
+      </label>
+      <button class="btn subtle" id="themeBtn" title="Switch theme">◐</button>
+    </header>
+
+    <div class="content">
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view active" id="v-dashboard">
+        <div class="stack">
+          <div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+              <h2>Open receipt dates</h2>
+              <span style="font-size:12px;color:var(--ink-3)" id="ledgerNote"></span>
+            </div>
+            <div class="ledger" id="ledger"></div>
+          </div>
+          <div class="grid kpis" id="kpis"></div>
+          <div class="grid charts">
+            <div class="card"><div class="hd"><h2>Received vs completed</h2><div class="grow"></div><span style="font-size:12px;color:var(--ink-3)">Last 14 days of activity</span></div>
+              <div class="bd"><div id="chartTrend"></div>
+                <div class="legend"><span><i style="background:var(--brand)"></i>Received</span><span><i style="background:var(--green)"></i>Completed</span></div>
+              </div></div>
+            <div class="card"><div class="hd"><h2>Outstanding inventory</h2><div class="grow"></div><span style="font-size:12px;color:var(--ink-3)">End-of-day backlog</span></div>
+              <div class="bd"><div id="chartBacklog"></div></div></div>
+            <div class="card"><div class="hd"><h2>Aging of open boxes</h2></div>
+              <div class="bd"><div id="chartAging"></div></div></div>
+            <div class="card"><div class="hd"><h2>Today's completions by employee</h2></div>
+              <div class="bd"><div id="todayByEmp"></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RECEIVED ============ -->
+      <section class="view" id="v-received">
+        <div class="two">
+          <div class="card">
+            <div class="hd"><h2>Log a receipt</h2></div>
+            <div class="bd">
+              <div class="msg" id="rMsg"></div>
+              <div class="field"><label for="rDate">Receipt date</label><input type="date" id="rDate"><div class="hint">One record per day. Pick an existing day to update it.</div></div>
+              <div class="field"><label for="rBoxes">Boxes received</label><input type="number" id="rBoxes" min="1" step="1" placeholder="0"></div>
+              <div class="field"><label for="rBy">Entered by</label><input type="text" id="rBy" placeholder="Name"></div>
+              <div class="field"><label for="rNotes">Notes</label><textarea id="rNotes" placeholder="Carrier, pallet count, anything unusual"></textarea></div>
+              <div style="display:flex;gap:8px"><button class="btn primary" id="rSave">Save receipt</button><button class="btn" id="rClear">Clear</button></div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="hd"><h2 id="calTitle">Month</h2><div class="grow"></div>
+                <button class="btn sm" id="calPrev">‹</button><button class="btn sm" id="calToday">Today</button><button class="btn sm" id="calNext">›</button>
+              </div>
+              <div class="bd">
+                <div class="calgrid" id="calendar"></div>
+                <div class="legend"><span><i style="background:var(--brand)"></i>Received</span><span><i style="background:var(--green)"></i>Completed against that date</span></div>
+                <div class="tot" style="margin-top:14px" id="calTotals"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="hd"><h2>Recent receipts</h2><div class="grow"></div><button class="btn sm" id="expReceipts">Export to Excel</button></div>
+              <div class="tablewrap"><table id="tblReceipts"></table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ COMPLETED ============ -->
+      <section class="view" id="v-completed">
+        <div class="two">
+          <div class="card">
+            <div class="hd"><h2>Log completed work</h2></div>
+            <div class="bd">
+              <div class="msg" id="cMsg"></div>
+              <div class="field"><label for="cDate">Completion date</label><input type="date" id="cDate"></div>
+              <div class="field"><label for="cReceipt">Receipt date worked</label><select id="cReceipt"></select><div class="hint" id="cRemain">Pick the date the boxes arrived, not today.</div></div>
+              <div class="field"><label for="cBoxes">Boxes completed</label><input type="number" id="cBoxes" min="1" step="1" placeholder="0"></div>
+              <div class="field"><label for="cEmp">Employee</label><input type="text" id="cEmp" list="empList" placeholder="Name"><datalist id="empList"></datalist></div>
+              <div class="field"><label for="cNotes">Notes</label><textarea id="cNotes" placeholder="Optional"></textarea></div>
+              <div style="display:flex;gap:8px"><button class="btn primary" id="cSave">Save completion</button><button class="btn" id="cClear">Clear</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="hd"><h2>Completion history</h2><div class="grow"></div>
+              <input type="text" id="cSearch" placeholder="Filter by employee or date" style="width:210px">
+              <button class="btn sm" id="expCompletions">Export to Excel</button>
+            </div>
+            <div class="tablewrap"><table id="tblCompletions"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ OUTSTANDING ============ -->
+      <section class="view" id="v-outstanding">
+        <div class="card">
+          <div class="hd">
+            <h2>Outstanding work</h2><div class="grow"></div>
+            <div class="seg" id="oFilter">
+              <button data-f="open" aria-pressed="true">Open only</button>
+              <button data-f="all" aria-pressed="false">All dates</button>
+              <button data-f="red" aria-pressed="false">6+ days</button>
+            </div>
+            <input type="date" id="oFrom" title="From receipt date" style="width:150px">
+            <input type="date" id="oTo" title="To receipt date" style="width:150px">
+            <button class="btn sm" id="expOutstanding">Export to Excel</button>
+          </div>
+          <div class="tablewrap"><table id="tblOutstanding"></table></div>
+        </div>
+      </section>
+
+      <!-- ============ AGING ============ -->
+      <section class="view" id="v-aging">
+        <div class="stack">
+          <div class="grid kpis" id="agingKpis"></div>
+          <div class="card">
+            <div class="hd"><h2>Aging of open receipt dates</h2><div class="grow"></div>
+              <div class="seg" id="aSort">
+                <button data-s="oldest" aria-pressed="true">Oldest work</button>
+                <button data-s="largest" aria-pressed="false">Largest backlog</button>
+                <button data-s="date" aria-pressed="false">Date received</button>
+              </div>
+              <button class="btn sm" id="expAging">Export to Excel</button>
+            </div>
+            <div class="tablewrap"><table id="tblAging"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PRODUCTIVITY ============ -->
+      <section class="view" id="v-productivity">
+        <div class="stack">
+          <div class="card">
+            <div class="hd"><h2>Productivity</h2><div class="grow"></div>
+              <div class="seg" id="pRange">
+                <button data-r="day" aria-pressed="false">Day</button>
+                <button data-r="week" aria-pressed="true">Week</button>
+                <button data-r="month" aria-pressed="false">Month</button>
+                <button data-r="all" aria-pressed="false">All time</button>
+              </div>
+              <input type="date" id="pAnchor" style="width:150px" title="Period containing this date">
+              <button class="btn sm" id="expProductivity">Export to Excel</button>
+            </div>
+            <div class="bd" style="padding-bottom:6px"><div class="tot" id="pSummary"></div></div>
+            <div class="tablewrap"><table id="tblProductivity"></table></div>
+          </div>
+          <div class="grid charts">
+            <div class="card"><div class="hd"><h2>Share of team output</h2></div><div class="bd"><div id="chartShare"></div></div></div>
+            <div class="card"><div class="hd"><h2>Boxes completed per day</h2></div><div class="bd"><div id="chartPerDay"></div><div class="legend"><span><i style="background:var(--green)"></i>Team total</span></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ EXPORT & EMAIL ============ -->
+      <section class="view" id="v-export">
+        <div class="two">
+          <div class="card">
+            <div class="hd"><h2>Export reports</h2></div>
+            <div class="bd">
+              <p style="margin-top:0;color:var(--ink-2)">Files download as CSV, which opens straight into Excel and keeps the column types clean.</p>
+              <div class="stack">
+                <button class="btn" data-export="outstanding">Outstanding work report</button>
+                <button class="btn" data-export="aging">Aging report</button>
+                <button class="btn" data-export="productivity">Productivity report</button>
+                <button class="btn" data-export="receipts">Returns received</button>
+                <button class="btn" data-export="completions">Returns completed</button>
+                <button class="btn" data-export="backup">Full data backup (JSON)</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="hd"><h2>Scheduled emails</h2></div>
+            <div class="bd">
+              <div class="msg info show" id="emailNote">Schedules are stored here and read by the Power Automate flows that actually send the mail.</div>
+              <div class="field"><label for="emailNew">Recipients</label>
+                <div style="display:flex;gap:8px"><input type="email" id="emailNew" placeholder="name@company.com"><button class="btn" id="emailAdd">Add</button></div>
+              </div>
+              <div class="chips" id="emailChips" style="margin-bottom:16px"></div>
+              <div class="row">
+                <div class="field"><label>Daily outstanding report</label>
+                  <select id="schedDaily"><option value="off">Off</option><option value="on">On, weekdays</option><option value="all">On, every day</option></select>
+                </div>
+                <div class="field"><label for="schedDailyTime">Send at</label><input type="time" id="schedDailyTime" value="07:00"></div>
+              </div>
+              <div class="row">
+                <div class="field"><label>Weekly aging report</label>
+                  <select id="schedWeekly"><option value="off">Off</option><option value="on">On</option></select>
+                </div>
+                <div class="field"><label for="schedWeeklyDay">Day</label>
+                  <select id="schedWeeklyDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+                </div>
+                <div class="field"><label for="schedWeeklyTime">Send at</label><input type="time" id="schedWeeklyTime" value="08:00"></div>
+              </div>
+              <button class="btn primary" id="schedSave">Save schedule</button>
+              <div style="margin-top:16px"><button class="btn subtle" id="previewMail">Preview the daily email</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN ============ -->
+      <section class="view" id="v-admin">
+        <div class="two">
+          <div class="stack">
+            <div class="card">
+              <div class="hd"><h2>Aging thresholds</h2></div>
+              <div class="bd">
+                <div class="row">
+                  <div class="field"><label for="thrY">Yellow at (days open)</label><input type="number" id="thrY" min="1" step="1" value="3"></div>
+                  <div class="field"><label for="thrR">Red at (days open)</label><input type="number" id="thrR" min="2" step="1" value="6"></div>
+                </div>
+                <div class="field"><label for="siteName">Portal subtitle</label><input type="text" id="siteName" placeholder="Warehouse operations"></div>
+                <button class="btn primary" id="cfgSave">Save settings</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="hd"><h2>Employee roster</h2></div>
+              <div class="bd">
+                <div class="field"><label for="empNew">Add employee</label>
+                  <div style="display:flex;gap:8px"><input type="text" id="empNew" placeholder="Full name"><button class="btn" id="empAdd">Add</button></div>
+                  <div class="hint">Names here fill the completion form's suggestions.</div>
+                </div>
+                <div class="chips" id="empChips"></div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="hd"><h2>Roles and permissions</h2></div>
+              <div class="tablewrap"><table id="tblRoles"></table></div>
+            </div>
+            <div class="card">
+              <div class="hd"><h2>Data</h2></div>
+              <div class="bd">
+                <div class="msg" id="aMsg"></div>
+                <p style="margin-top:0;color:var(--ink-2)" id="storageLine"></p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn" id="seedBtn">Load sample data</button>
+                  <button class="btn" data-export="backup">Download backup</button>
+                  <button class="btn" id="restoreBtn">Restore backup</button>
+                  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+                  <button class="btn danger" id="wipeBtn">Erase all data</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg"><div class="hd"><h2 id="dlgTitle">Details</h2></div><div class="bd" id="dlgBody"></div><div class="ft"><button class="btn" id="dlgClose">Close</button></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Returns Processing Portal
+   Core rule: every completion is charged to the ORIGINAL RECEIPT DATE.
+   Storage: db capability when published; localStorage otherwise.
+   ============================================================ */
+
+/* ---------- date helpers (all local, no timezone drift) ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,b-1,c);};
+const today=()=>iso(new Date());
+const fmt=s=>{if(!s)return"";const d=parse(s);return (d.getMonth()+1)+"/"+d.getDate()+"/"+d.getFullYear();};
+const fmtShort=s=>{const d=parse(s);return (d.getMonth()+1)+"/"+d.getDate();};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d);};
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/86400000);
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const weekStart=s=>{const d=parse(s);d.setDate(d.getDate()-d.getDay());return iso(d);};
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
+
+/* ---------- state ---------- */
+const state={
+  receipts:{},      // dateStr -> {date, boxes, enteredBy, notes, updated}
+  completions:{},   // id -> {id, completionDate, receiptDate, boxes, employee, notes}
+  config:{recipients:[],employees:[],yellow:3,red:6,subtitle:"Warehouse operations",
+          daily:"off",dailyTime:"07:00",weekly:"off",weeklyDay:"Monday",weeklyTime:"08:00"},
+  ui:{view:"dashboard",calMonth:null,oFilter:"open",aSort:"oldest",pRange:"week",pAnchor:today(),
+      oFrom:"",oTo:"",cSearch:""},
+  role:"Manager", user:""
+};
+
+/* ---------- permissions ---------- */
+const RANK={Employee:1,Supervisor:2,Manager:3,Administrator:4};
+const NEED={logCompletion:1,logReceipt:2,editReceipt:2,export:2,deleteCompletion:3,email:3,config:4,wipe:4};
+const can=a=>RANK[state.role]>=NEED[a];
+
+/* ---------- storage ---------- */
+const LS="returns-portal-v1";
+/* Netlify shared storage: same doc().set/delete shape as the artifact db, polled for live updates */
+const Net={
+  pending:0, last:"",
+  key(){ try{ return localStorage.getItem("rp-key")||""; }catch(e){ return ""; } },
+  async req(method,path,body){
+    Net.pending++;
+    try{
+      const r=await fetch("/api/"+path,{method,cache:"no-store",
+        headers:{"content-type":"application/json","x-portal-key":Net.key()},
+        body:body===undefined?undefined:JSON.stringify(body)});
+      if(r.status===401){ const e=new Error("unauthorized"); e.code="invalid_argument"; throw e; }
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return await r.json();
+    }finally{ Net.pending--; if(method!=="GET") setTimeout(Net.poll,300); }
+  },
+  doc(p){ return { set:v=>Net.req("PUT","doc/"+p,v), delete:()=>Net.req("DELETE","doc/"+p) }; },
+  apply(j){
+    if(Net.pending>0) return;
+    const s=JSON.stringify(j); if(s===Net.last) return; Net.last=s;
+    state.receipts=j.receipts||{}; state.completions=j.completions||{};
+    state.config={...state.config,...(j.config||{})};
+    applyConfig(); renderAll();
+  },
+  async poll(){ if(Net.pending>0) return; try{ Net.apply(await Net.req("GET","data")); }catch(e){} },
+  async start(){
+    for(let i=0;i<4;i++){
+      let r;
+      try{ r=await fetch("/api/data",{cache:"no-store",headers:{"x-portal-key":Net.key()}}); }catch(e){ return false; }
+      if(r.status===401){
+        const k=prompt(i?"That access key didn't work. Enter the portal access key:":"Enter the portal access key:");
+        if(k===null){ toast("Not connected to shared data. Reload to enter the access key.",true); return false; }
+        try{ localStorage.setItem("rp-key",k.trim()); }catch(e){}
+        continue;
+      }
+      if(!r.ok||!(r.headers.get("content-type")||"").includes("json")) return false;
+      const j=await r.json();
+      Store.db=Net; Store.ready=true;
+      document.getElementById("navfoot").textContent="Shared workspace";
+      document.getElementById("storageLine").textContent="Data is stored in the shared workspace, visible to everyone with access to this page.";
+      Net.apply(j);
+      setInterval(()=>{ if(!document.hidden) Net.poll(); },15000);
+      document.addEventListener("visibilitychange",()=>{ if(!document.hidden) Net.poll(); });
+      return true;
+    }
+    return false;
+  }
+};
+const Store={
+  db:null, ready:false,
+  async init(){
+    if(/^https?:$/.test(location.protocol)&&!(window.claude&&claude.use)&&await Net.start()) return;
+    let db=null;
+    try{ if(window.claude&&claude.use) db=await claude.use("db"); }catch(e){}
+    if(db){
+      this.db=db;
+      try{
+        db.collection("receipts").onSnapshot(s=>{
+          const m={}; s.docs.forEach(d=>{const v=d.data();if(v)m[d.id]={...v,date:v.date||d.id};});
+          state.receipts=m; renderAll();
+        },e=>{ if(e.code!=="unavailable") fallback(); });
+        db.collection("completions").onSnapshot(s=>{
+          const m={}; s.docs.forEach(d=>{const v=d.data();if(v)m[d.id]={...v,id:d.id};});
+          state.completions=m; renderAll();
+        });
+        db.doc("config/settings").onSnapshot(s=>{
+          if(s.exists) state.config={...state.config,...s.data()};
+          applyConfig(); renderAll();
+        });
+        this.ready=true;
+        document.getElementById("navfoot").textContent="Shared workspace";
+        document.getElementById("storageLine").textContent="Data is stored in the shared workspace, visible to everyone with access to this page.";
+        return;
+      }catch(e){}
+    }
+    fallback();
+    function fallback(){
+      Store.db=null; Store.ready=true;
+      try{
+        const raw=localStorage.getItem(LS);
+        if(raw){const j=JSON.parse(raw);state.receipts=j.receipts||{};state.completions=j.completions||{};state.config={...state.config,...(j.config||{})};}
+      }catch(e){}
+      document.getElementById("navfoot").textContent="This browser only";
+      document.getElementById("storageLine").textContent="Data is stored in this browser only. Download a backup before clearing site data.";
+      applyConfig(); renderAll();
+    }
+  },
+  local(){ if(this.db) return; try{ localStorage.setItem(LS,JSON.stringify({receipts:state.receipts,completions:state.completions,config:state.config})); }catch(e){} },
+  async putReceipt(r){
+    state.receipts[r.date]=r; this.local();
+    if(this.db){ try{ await this.db.doc("receipts/"+r.date).set(r); }catch(e){ warn(e); } }
+    renderAll();
+  },
+  async delReceipt(id){
+    delete state.receipts[id]; this.local();
+    if(this.db){ try{ await this.db.doc("receipts/"+id).delete(); }catch(e){ warn(e); } }
+    renderAll();
+  },
+  async putCompletion(c){
+    state.completions[c.id]=c; this.local();
+    if(this.db){ try{ await this.db.doc("completions/"+c.id).set(c); }catch(e){ warn(e); } }
+    renderAll();
+  },
+  async delCompletion(id){
+    delete state.completions[id]; this.local();
+    if(this.db){ try{ await this.db.doc("completions/"+id).delete(); }catch(e){ warn(e); } }
+    renderAll();
+  },
+  async putConfig(){
+    this.local();
+    if(this.db){ try{ await this.db.doc("config/settings").set({...state.config}); }catch(e){ warn(e); } }
+    applyConfig(); renderAll();
+  },
+  async bulk(receipts,completions){
+    state.receipts=receipts; state.completions=completions; this.local();
+    if(this.db===Net){ try{ await Net.req("POST","import",{receipts,completions}); }catch(e){ warn(e); } renderAll(); return; }
+    if(this.db){
+      try{
+        for(const r of Object.values(receipts)) await this.db.doc("receipts/"+r.date).set(r);
+        for(const c of Object.values(completions)) await this.db.doc("completions/"+c.id).set(c);
+      }catch(e){ warn(e); }
+    }
+    renderAll();
+  },
+  async wipe(){
+    const rs=Object.keys(state.receipts), cs=Object.keys(state.completions);
+    state.receipts={}; state.completions={}; this.local();
+    if(this.db===Net){ try{ await Net.req("POST","import",{receipts:{},completions:{}}); }catch(e){ warn(e); } renderAll(); return; }
+    if(this.db){ try{
+      for(const id of rs) await this.db.doc("receipts/"+id).delete();
+      for(const id of cs) await this.db.doc("completions/"+id).delete();
+    }catch(e){ warn(e); } }
+    renderAll();
+  }
+};
+function warn(e){ toast(e&&e.code==="invalid_argument"?"You have read-only access, so that change wasn't saved.":"That change couldn't be saved. Try again.",true); }
+
+/* ---------- derived data ---------- */
+function rows(){
+  const t=today();
+  const comp={};
+  Object.values(state.completions).forEach(c=>{ comp[c.receiptDate]=(comp[c.receiptDate]||0)+num(c.boxes); });
+  return Object.values(state.receipts).map(r=>{
+    const done=comp[r.date]||0, rec=num(r.boxes), out=Math.max(0,rec-done);
+    const days=Math.max(0,dayDiff(r.date,t));
+    return {date:r.date,received:rec,completed:done,outstanding:out,days,
+            pct:rec?Math.round(done/rec*100):0,status:out>0?statusOf(days):"Closed",
+            enteredBy:r.enteredBy||"",notes:r.notes||""};
+  }).sort((a,b)=>a.date<b.date?-1:1);
+}
+function statusOf(d){ return d>=num(state.config.red)?"Red":d>=num(state.config.yellow)?"Yellow":"Green"; }
+const CLS={Green:"g",Yellow:"y",Red:"r",Closed:"n"};
+function remainingFor(date,excludeId){
+  const r=state.receipts[date]; if(!r) return 0;
+  let done=0; Object.values(state.completions).forEach(c=>{ if(c.receiptDate===date&&c.id!==excludeId) done+=num(c.boxes); });
+  return Math.max(0,num(r.boxes)-done);
+}
+
+/* ---------- tiny SVG charts ---------- */
+function svgEl(w,h){ return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="xMidYMid meet" role="img">`; }
+function niceMax(v){ if(v<=0)return 10; const p=Math.pow(10,Math.floor(Math.log10(v))); const s=[1,2,2.5,5,10]; for(const k of s){ if(v<=k*p) return k*p; } return 10*p; }
+function groupedBars(el,labels,a,b,ca,cb){
+  const W=560,H=210,L=38,R=8,T=12,B=26,iw=W-L-R,ih=H-T-B;
+  const max=niceMax(Math.max(1,...a,...b));
+  let s=svgEl(W,H);
+  for(let i=0;i<=4;i++){ const y=T+ih-ih*i/4; s+=`<line class="gl" x1="${L}" y1="${y}" x2="${W-R}" y2="${y}"/><text class="lbl" x="${L-6}" y="${y+3}" text-anchor="end">${Math.round(max*i/4)}</text>`; }
+  const step=iw/Math.max(1,labels.length), bw=Math.max(3,Math.min(11,step/2-2));
+  labels.forEach((lb,i)=>{
+    const x=L+step*i+step/2;
+    const ha=ih*(a[i]||0)/max, hb=ih*(b[i]||0)/max;
+    s+=`<rect x="${x-bw-1}" y="${T+ih-ha}" width="${bw}" height="${ha}" fill="${ca}" rx="1"><title>${lb}: ${a[i]||0} received</title></rect>`;
+    s+=`<rect x="${x+1}" y="${T+ih-hb}" width="${bw}" height="${hb}" fill="${cb}" rx="1"><title>${lb}: ${b[i]||0} completed</title></rect>`;
+    if(labels.length<=16||i%2===0) s+=`<text class="lbl" x="${x}" y="${H-8}" text-anchor="middle">${lb}</text>`;
+  });
+  s+=`<line class="axis" x1="${L}" y1="${T+ih}" x2="${W-R}" y2="${T+ih}"/></svg>`;
+  el.innerHTML=s;
+}
+function areaLine(el,labels,vals,color){
+  const W=560,H=210,L=38,R=8,T=12,B=26,iw=W-L-R,ih=H-T-B;
+  const max=niceMax(Math.max(1,...vals));
+  let s=svgEl(W,H);
+  for(let i=0;i<=4;i++){ const y=T+ih-ih*i/4; s+=`<line class="gl" x1="${L}" y1="${y}" x2="${W-R}" y2="${y}"/><text class="lbl" x="${L-6}" y="${y+3}" text-anchor="end">${Math.round(max*i/4)}</text>`; }
+  const step=vals.length>1?iw/(vals.length-1):0;
+  const pts=vals.map((v,i)=>[L+step*i,T+ih-ih*v/max]);
+  s+=`<path d="M ${pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L ")} L ${(L+step*(vals.length-1)).toFixed(1)} ${T+ih} L ${L} ${T+ih} Z" fill="${color}" opacity=".13"/>`;
+  s+=`<polyline points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+  pts.forEach((p,i)=>{ s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="${color}"><title>${labels[i]}: ${vals[i]}</title></circle>`; });
+  labels.forEach((lb,i)=>{ if(labels.length<=16||i%2===0) s+=`<text class="lbl" x="${L+step*i}" y="${H-8}" text-anchor="middle">${lb}</text>`; });
+  s+=`<line class="axis" x1="${L}" y1="${T+ih}" x2="${W-R}" y2="${T+ih}"/></svg>`;
+  el.innerHTML=s;
+}
+function hBars(el,items,color){
+  if(!items.length){ el.innerHTML=`<div class="empty">Nothing to show yet.</div>`; return; }
+  const rowH=30,W=560,H=items.length*rowH+14,L=Math.min(150,Math.max(70,...items.map(i=>i.label.length*6.6)));
+  const max=Math.max(1,...items.map(i=>i.value)), iw=W-L-56;
+  let s=svgEl(W,H);
+  items.forEach((it,i)=>{
+    const y=i*rowH+8, w=iw*it.value/max;
+    s+=`<text x="${L-8}" y="${y+14}" text-anchor="end" style="fill:var(--ink)">${esc(it.label)}</text>`;
+    s+=`<rect x="${L}" y="${y+3}" width="${Math.max(1,w)}" height="15" rx="2" fill="${it.color||color}"/>`;
+    s+=`<text x="${L+Math.max(1,w)+7}" y="${y+15}">${it.value}${it.suffix||""}</text>`;
+  });
+  el.innerHTML=s+"</svg>";
+}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- navigation ---------- */
+const VIEWS=[
+  {id:"dashboard",label:"Dashboard",ic:"◈",group:"Overview"},
+  {id:"received",label:"Returns received",ic:"▤",group:"Daily entry"},
+  {id:"completed",label:"Returns completed",ic:"✓",group:"Daily entry"},
+  {id:"outstanding",label:"Outstanding work",ic:"▦",group:"Reports"},
+  {id:"aging",label:"Aging",ic:"◷",group:"Reports"},
+  {id:"productivity",label:"Productivity",ic:"◱",group:"Reports"},
+  {id:"export",label:"Export & email",ic:"↧",group:"Tools"},
+  {id:"admin",label:"Administration",ic:"⚙",group:"Tools"}
+];
+function buildNav(){
+  const wrap=document.getElementById("navlist"); let html="",g="";
+  VIEWS.forEach(v=>{
+    if(v.group!==g){ g=v.group; html+=`<div class="navgroup">${g}</div>`; }
+    html+=`<button class="navbtn" data-view="${v.id}" aria-current="${state.ui.view===v.id}"><span class="ic">${v.ic}</span><span>${v.label}</span><span class="badge" id="badge-${v.id}" hidden></span></button>`;
+  });
+  wrap.innerHTML=html;
+  wrap.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>go(b.dataset.view));
+}
+function go(id){
+  state.ui.view=id;
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="v-"+id));
+  document.querySelectorAll(".navbtn").forEach(b=>b.setAttribute("aria-current",String(b.dataset.view===id)));
+  document.getElementById("viewTitle").textContent=VIEWS.find(v=>v.id===id).label;
+  document.getElementById("nav").classList.remove("open");
+  window.scrollTo(0,0);
+  renderAll();
+}
+
+/* ---------- renderers ---------- */
+function renderAll(){
+  if(!Store.ready) return;
+  const R=rows();
+  renderBadges(R);
+  const v=state.ui.view;
+  if(v==="dashboard") renderDashboard(R);
+  if(v==="received") renderReceived(R);
+  if(v==="completed") renderCompleted(R);
+  if(v==="outstanding") renderOutstanding(R);
+  if(v==="aging") renderAging(R);
+  if(v==="productivity") renderProductivity();
+  if(v==="export") renderExport();
+  if(v==="admin") renderAdmin();
+  applyPerms();
+}
+function renderBadges(R){
+  const red=R.filter(r=>r.outstanding>0&&r.status==="Red").length;
+  [["aging",red],["outstanding",0]].forEach(([id,n])=>{
+    const b=document.getElementById("badge-"+id); if(!b)return;
+    b.hidden=!n; b.textContent=n;
+  });
+}
+
+/* ----- dashboard ----- */
+function renderDashboard(R){
+  const t=today();
+  const open=R.filter(r=>r.outstanding>0);
+  const totalOut=open.reduce((s,r)=>s+r.outstanding,0);
+  const recToday=state.receipts[t]?num(state.receipts[t].boxes):0;
+  const compToday=Object.values(state.completions).filter(c=>c.completionDate===t).reduce((s,c)=>s+num(c.boxes),0);
+  const oldest=open.length?open[0].date:null;
+  const wavg=totalOut?open.reduce((s,r)=>s+r.days*r.outstanding,0)/totalOut:0;
+
+  document.getElementById("kpis").innerHTML=[
+    kpi("Outstanding boxes",totalOut.toLocaleString(),open.length+" open receipt date"+(open.length===1?"":"s"),"accent"),
+    kpi("Received today",recToday.toLocaleString(),state.receipts[t]?"Logged by "+esc(state.receipts[t].enteredBy||"—"):"Not logged yet"),
+    kpi("Completed today",compToday.toLocaleString(),recToday?Math.round(compToday/Math.max(1,recToday)*100)+"% of today's intake":"Across all receipt dates"),
+    kpi("Oldest open date",oldest?fmt(oldest):"—",oldest?open[0].days+" days open, "+open[0].outstanding+" left":"Backlog is clear",oldest&&open[0].days>=num(state.config.red)?"warn":""),
+    kpi("Average days outstanding",totalOut?wavg.toFixed(1):"0.0","Weighted by boxes still open")
+  ].join("");
+
+  const led=document.getElementById("ledger");
+  if(!open.length){
+    led.innerHTML=`<div class="empty" style="width:100%"><div class="big">No open receipt dates</div>Everything received has been worked. Log a new receipt to start a day.</div>`;
+  }else{
+    led.innerHTML=open.slice(0,40).map(r=>`
+      <button class="lcol ${CLS[r.status]}" data-date="${r.date}">
+        <div class="d">${fmt(r.date)}</div>
+        <div class="age">${r.days} day${r.days===1?"":"s"} open</div>
+        <div class="n">${r.outstanding}</div>
+        <div class="sub">of ${r.received} left</div>
+        <div class="prog"><i style="width:${r.pct}%"></i></div>
+      </button>`).join("");
+    led.querySelectorAll(".lcol").forEach(b=>b.onclick=()=>showDate(b.dataset.date));
+  }
+  document.getElementById("ledgerNote").textContent=open.length?open.length+" dates carrying work, oldest first":"";
+
+  // trend: last 14 days
+  const days=[]; for(let i=13;i>=0;i--) days.push(addDays(t,-i));
+  const recv=days.map(d=>state.receipts[d]?num(state.receipts[d].boxes):0);
+  const done=days.map(d=>Object.values(state.completions).filter(c=>c.completionDate===d).reduce((s,c)=>s+num(c.boxes),0));
+  groupedBars(document.getElementById("chartTrend"),days.map(fmtShort),recv,done,"var(--brand)","var(--green)");
+
+  // backlog trend (cumulative, by activity date)
+  let bal=0; const before=t;
+  const allR=Object.values(state.receipts), allC=Object.values(state.completions);
+  const start=days[0];
+  allR.forEach(r=>{ if(r.date<start) bal+=num(r.boxes); });
+  allC.forEach(c=>{ if(c.completionDate<start) bal-=num(c.boxes); });
+  const bl=days.map((d,i)=>{ bal+=recv[i]-done[i]; return Math.max(0,bal); });
+  areaLine(document.getElementById("chartBacklog"),days.map(fmtShort),bl,"var(--brand)");
+
+  // aging distribution
+  const b={"0-2 days":0,"3-5 days":0,"6-10 days":0,"11+ days":0};
+  open.forEach(r=>{ const k=r.days<=2?"0-2 days":r.days<=5?"3-5 days":r.days<=10?"6-10 days":"11+ days"; b[k]+=r.outstanding; });
+  hBars(document.getElementById("chartAging"),Object.entries(b).map(([k,v])=>({label:k,value:v,
+    color:k==="0-2 days"?"var(--green)":k==="3-5 days"?"var(--amber)":"var(--red)"})));
+
+  // today by employee
+  const byEmp={};
+  Object.values(state.completions).filter(c=>c.completionDate===t).forEach(c=>{ byEmp[c.employee||"Unassigned"]=(byEmp[c.employee||"Unassigned"]||0)+num(c.boxes); });
+  const items=Object.entries(byEmp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,value:v}));
+  if(!items.length) document.getElementById("todayByEmp").innerHTML=`<div class="empty">No completions logged today.</div>`;
+  else hBars(document.getElementById("todayByEmp"),items,"var(--green)");
+}
+function kpi(k,v,d,cls){ return `<div class="kpi ${cls||""}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`; }
+
+/* ----- received ----- */
+function renderReceived(R){
+  if(!state.ui.calMonth) state.ui.calMonth=today().slice(0,7);
+  const [y,m]=state.ui.calMonth.split("-").map(Number);
+  document.getElementById("calTitle").textContent=MON[m-1]+" "+y;
+  const first=new Date(y,m-1,1), lastDay=new Date(y,m,0).getDate();
+  const compByReceipt={}; Object.values(state.completions).forEach(c=>compByReceipt[c.receiptDate]=(compByReceipt[c.receiptDate]||0)+num(c.boxes));
+  let html=DOW.map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<first.getDay();i++) html+=`<div class="cell out"></div>`;
+  let mr=0,mc=0;
+  const weeks={};
+  for(let d=1;d<=lastDay;d++){
+    const ds=y+"-"+pad(m)+"-"+pad(d);
+    const rec=state.receipts[ds]?num(state.receipts[ds].boxes):0, done=compByReceipt[ds]||0;
+    mr+=rec; mc+=done;
+    const ws=weekStart(ds); weeks[ws]=weeks[ws]||{r:0,c:0}; weeks[ws].r+=rec; weeks[ws].c+=done;
+    html+=`<div class="cell${ds===today()?" today":""}" ${rec||done?`role="button" tabindex="0" data-date="${ds}" style="cursor:pointer"`:""}>
+      <div class="dn">${d}</div>${rec?`<div class="rc">${rec}</div>`:""}${done?`<div class="cc">${done} done</div>`:""}</div>`;
+  }
+  document.getElementById("calendar").innerHTML=html;
+  document.getElementById("calendar").querySelectorAll("[data-date]").forEach(c=>{
+    c.onclick=()=>showDate(c.dataset.date);
+    c.onkeydown=e=>{ if(e.key==="Enter"||e.key===" ") {e.preventDefault();showDate(c.dataset.date);} };
+  });
+  const wk=Object.entries(weeks).sort().slice(-1)[0];
+  document.getElementById("calTotals").innerHTML=
+    `<div>Month received<b>${mr.toLocaleString()}</b></div>
+     <div>Month completed<b>${mc.toLocaleString()}</b></div>
+     <div>Month outstanding<b>${Math.max(0,mr-mc).toLocaleString()}</b></div>
+     ${wk?`<div>Week of ${fmt(wk[0])} received<b>${wk[1].r}</b></div><div>Week completed<b>${wk[1].c}</b></div>`:""}`;
+
+  const recent=R.slice().reverse().slice(0,40);
+  document.getElementById("tblReceipts").innerHTML=
+    `<thead><tr><th>Receipt date</th><th class="num">Received</th><th class="num">Completed</th><th class="num">Outstanding</th><th>Entered by</th><th>Notes</th><th></th></tr></thead><tbody>`+
+    (recent.length?recent.map(r=>`<tr>
+      <td><a href="#" data-open="${r.date}">${fmt(r.date)}</a></td>
+      <td class="num">${r.received}</td><td class="num">${r.completed}</td><td class="num">${r.outstanding}</td>
+      <td>${esc(r.enteredBy)}</td><td style="white-space:normal;max-width:220px">${esc(r.notes)}</td>
+      <td style="text-align:right"><button class="btn sm" data-edit="${r.date}" data-perm="editReceipt">Edit</button>
+      <button class="btn sm danger" data-del="${r.date}" data-perm="editReceipt">Delete</button></td></tr>`).join("")
+     :`<tr><td colspan="7"><div class="empty"><div class="big">No receipts logged</div>Start with today's box count on the left.</div></td></tr>`)+
+    `</tbody>`;
+  const tb=document.getElementById("tblReceipts");
+  tb.querySelectorAll("[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();showDate(a.dataset.open);});
+  tb.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>loadReceipt(b.dataset.edit));
+  tb.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const d=b.dataset.del;
+    const used=Object.values(state.completions).some(c=>c.receiptDate===d);
+    if(used){ toast("That date has completions logged against it. Remove those first.",true); return; }
+    if(confirm("Delete the receipt for "+fmt(d)+"?")) Store.delReceipt(d);
+  });
+}
+function loadReceipt(d){
+  const r=state.receipts[d]; if(!r) return;
+  document.getElementById("rDate").value=r.date;
+  document.getElementById("rBoxes").value=r.boxes;
+  document.getElementById("rBy").value=r.enteredBy||"";
+  document.getElementById("rNotes").value=r.notes||"";
+  go("received"); document.getElementById("rBoxes").focus();
+  msg("rMsg","info","Editing the receipt for "+fmt(d)+". Saving replaces the existing record.");
+}
+
+/* ----- completed ----- */
+function renderCompleted(R){
+  const sel=document.getElementById("cReceipt"), keep=sel.value;
+  const open=R.filter(r=>r.outstanding>0);
+  sel.innerHTML=`<option value="">Select a receipt date</option>`+
+    open.map(r=>`<option value="${r.date}">${fmt(r.date)} (${r.outstanding} remaining)</option>`).join("");
+  if(keep&&open.some(r=>r.date===keep)) sel.value=keep;
+  updateRemainHint();
+
+  document.getElementById("empList").innerHTML=(state.config.employees||[]).map(e=>`<option value="${esc(e)}">`).join("");
+
+  const q=state.ui.cSearch.toLowerCase();
+  const list=Object.values(state.completions)
+    .filter(c=>!q||(c.employee||"").toLowerCase().includes(q)||c.completionDate.includes(q)||c.receiptDate.includes(q))
+    .sort((a,b)=>(b.completionDate+b.id).localeCompare(a.completionDate+a.id)).slice(0,120);
+  document.getElementById("tblCompletions").innerHTML=
+    `<thead><tr><th>Completed on</th><th>Receipt date worked</th><th class="num">Boxes</th><th>Employee</th><th>Notes</th><th></th></tr></thead><tbody>`+
+    (list.length?list.map(c=>`<tr>
+      <td>${fmt(c.completionDate)}</td><td>${fmt(c.receiptDate)}</td>
+      <td class="num">${num(c.boxes)}</td><td>${esc(c.employee)}</td>
+      <td style="white-space:normal;max-width:200px">${esc(c.notes)}</td>
+      <td style="text-align:right"><button class="btn sm danger" data-del="${c.id}" data-perm="deleteCompletion">Delete</button></td></tr>`).join("")
+     :`<tr><td colspan="6"><div class="empty"><div class="big">No completions yet</div>Log work on the left and it will be charged to the receipt date you pick.</div></td></tr>`)+
+    `</tbody>`;
+  document.getElementById("tblCompletions").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    if(confirm("Delete this completion entry? The boxes go back to outstanding.")) Store.delCompletion(b.dataset.del);
+  });
+}
+function updateRemainHint(){
+  const d=document.getElementById("cReceipt").value;
+  const h=document.getElementById("cRemain");
+  if(!d){ h.textContent="Pick the date the boxes arrived, not today."; return; }
+  const rem=remainingFor(d), r=state.receipts[d];
+  h.innerHTML=`<b>${rem}</b> of ${num(r.boxes)} boxes still open from ${fmt(d)}, ${Math.max(0,dayDiff(d,today()))} days ago.`;
+}
+
+/* ----- outstanding ----- */
+function renderOutstanding(R){
+  let list=R.slice();
+  if(state.ui.oFilter==="open") list=list.filter(r=>r.outstanding>0);
+  if(state.ui.oFilter==="red") list=list.filter(r=>r.outstanding>0&&r.status==="Red");
+  if(state.ui.oFrom) list=list.filter(r=>r.date>=state.ui.oFrom);
+  if(state.ui.oTo) list=list.filter(r=>r.date<=state.ui.oTo);
+  const t={received:0,completed:0,outstanding:0};
+  list.forEach(r=>{t.received+=r.received;t.completed+=r.completed;t.outstanding+=r.outstanding;});
+  document.getElementById("tblOutstanding").innerHTML=
+    `<thead><tr><th>Receipt date</th><th class="num">Received</th><th class="num">Completed</th><th class="num">Outstanding</th><th>Progress</th><th class="num">Days open</th><th>Status</th></tr></thead><tbody>`+
+    (list.length?list.map(r=>`<tr>
+      <td><a href="#" data-open="${r.date}">${fmt(r.date)}</a></td>
+      <td class="num">${r.received}</td><td class="num">${r.completed}</td>
+      <td class="num"><b>${r.outstanding}</b></td>
+      <td><span class="bar" style="display:inline-block;width:90px"><i style="width:${r.pct}%"></i></span> <span style="color:var(--ink-3);font-size:12px">${r.pct}%</span></td>
+      <td class="num">${r.days}</td><td><span class="pill ${CLS[r.status]}">${r.status}</span></td></tr>`).join("")
+     :`<tr><td colspan="7"><div class="empty"><div class="big">Nothing matches these filters</div>Widen the date range or switch to all dates.</div></td></tr>`)+
+    `</tbody><tfoot><tr><td>${list.length} date${list.length===1?"":"s"}</td><td class="num">${t.received}</td><td class="num">${t.completed}</td><td class="num">${t.outstanding}</td><td colspan="3"></td></tr></tfoot>`;
+  document.getElementById("tblOutstanding").querySelectorAll("[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();showDate(a.dataset.open);});
+}
+
+/* ----- aging ----- */
+function renderAging(R){
+  let open=R.filter(r=>r.outstanding>0);
+  const s=state.ui.aSort;
+  if(s==="oldest") open.sort((a,b)=>b.days-a.days);
+  if(s==="largest") open.sort((a,b)=>b.outstanding-a.outstanding);
+  if(s==="date") open.sort((a,b)=>a.date<b.date?-1:1);
+  const tot=open.reduce((x,r)=>x+r.outstanding,0);
+  const red=open.filter(r=>r.status==="Red"), yel=open.filter(r=>r.status==="Yellow");
+  document.getElementById("agingKpis").innerHTML=[
+    kpi("Open boxes",tot.toLocaleString(),"Across "+open.length+" receipt dates","accent"),
+    kpi("At risk (yellow)",yel.reduce((x,r)=>x+r.outstanding,0).toLocaleString(),state.config.yellow+"–"+(num(state.config.red)-1)+" days open"),
+    kpi("Past due (red)",red.reduce((x,r)=>x+r.outstanding,0).toLocaleString(),state.config.red+"+ days open",red.length?"warn":""),
+    kpi("Oldest age",open.length?Math.max(...open.map(r=>r.days))+" days":"—","Longest any box has waited")
+  ].join("");
+  document.getElementById("tblAging").innerHTML=
+    `<thead><tr><th>Receipt date</th><th class="num">Outstanding boxes</th><th class="num">Age in days</th><th>Priority</th><th>Recommended action</th></tr></thead><tbody>`+
+    (open.length?open.map(r=>`<tr>
+      <td><a href="#" data-open="${r.date}">${fmt(r.date)}</a></td>
+      <td class="num"><b>${r.outstanding}</b></td><td class="num">${r.days}</td>
+      <td><span class="pill ${CLS[r.status]}">${r.status==="Red"?"High":r.status==="Yellow"?"Medium":"Normal"}</span></td>
+      <td>${r.status==="Red"?"Assign staff today, escalate to supervisor":r.status==="Yellow"?"Schedule before it ages further":"On track"}</td></tr>`).join("")
+     :`<tr><td colspan="5"><div class="empty"><div class="big">No aging backlog</div>Every receipt date is fully worked.</div></td></tr>`)+
+    `</tbody>`;
+  document.getElementById("tblAging").querySelectorAll("[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();showDate(a.dataset.open);});
+}
+
+/* ----- productivity ----- */
+function periodRange(){
+  const a=state.ui.pAnchor||today(), r=state.ui.pRange;
+  if(r==="day") return [a,a,"Day of "+fmt(a)];
+  if(r==="week"){ const s=weekStart(a); return [s,addDays(s,6),"Week of "+fmt(s)]; }
+  if(r==="month"){ const [y,m]=a.split("-").map(Number); return [y+"-"+pad(m)+"-01",y+"-"+pad(m)+"-"+pad(new Date(y,m,0).getDate()),MON[m-1]+" "+y]; }
+  return ["0000-01-01","9999-12-31","All time"];
+}
+function productivityData(){
+  const [from,to]=periodRange();
+  const list=Object.values(state.completions).filter(c=>c.completionDate>=from&&c.completionDate<=to);
+  const byEmp={};
+  list.forEach(c=>{
+    const k=c.employee||"Unassigned";
+    byEmp[k]=byEmp[k]||{employee:k,boxes:0,entries:0,days:new Set(),dates:{}};
+    byEmp[k].boxes+=num(c.boxes); byEmp[k].entries++; byEmp[k].days.add(c.completionDate);
+    byEmp[k].dates[c.completionDate]=(byEmp[k].dates[c.completionDate]||0)+num(c.boxes);
+  });
+  const total=list.reduce((s,c)=>s+num(c.boxes),0);
+  const out=Object.values(byEmp).map(e=>({
+    employee:e.employee,boxes:e.boxes,entries:e.entries,daysWorked:e.days.size,
+    avgPerDay:e.days.size?e.boxes/e.days.size:0,
+    best:Object.entries(e.dates).sort((a,b)=>b[1]-a[1])[0],
+    share:total?e.boxes/total*100:0
+  })).sort((a,b)=>b.boxes-a.boxes);
+  return {rows:out,total,list,from,to};
+}
+function renderProductivity(){
+  const {rows:P,total,list,from,to}=productivityData();
+  const [,,label]=periodRange();
+  const dates=new Set(list.map(c=>c.completionDate));
+  document.getElementById("pSummary").innerHTML=
+    `<div>Period<b>${label}</b></div>
+     <div>Boxes completed<b>${total.toLocaleString()}</b></div>
+     <div>Active days<b>${dates.size}</b></div>
+     <div>Team average per active day<b>${dates.size?Math.round(total/dates.size).toLocaleString():0}</b></div>
+     <div>People<b>${P.length}</b></div>`;
+  document.getElementById("tblProductivity").innerHTML=
+    `<thead><tr><th>Employee</th><th class="num">Boxes completed</th><th class="num">Days worked</th><th class="num">Average per day</th><th class="num">Entries</th><th>Best day</th><th class="num">Share of output</th></tr></thead><tbody>`+
+    (P.length?P.map(r=>`<tr>
+      <td>${esc(r.employee)}</td><td class="num"><b>${r.boxes}</b></td><td class="num">${r.daysWorked}</td>
+      <td class="num">${r.avgPerDay.toFixed(1)}</td><td class="num">${r.entries}</td>
+      <td>${r.best?fmt(r.best[0])+" · "+r.best[1]:"—"}</td>
+      <td class="num">${r.share.toFixed(1)}%</td></tr>`).join("")
+     :`<tr><td colspan="7"><div class="empty"><div class="big">No completions in this period</div>Change the period or log work on the completions screen.</div></td></tr>`)+
+    `</tbody>`;
+  hBars(document.getElementById("chartShare"),P.slice(0,12).map(r=>({label:r.employee,value:Math.round(r.share),suffix:"%"})),"var(--brand)");
+  const days=[]; let d=from==="0000-01-01"?(list.length?list.map(c=>c.completionDate).sort()[0]:today()):from;
+  const end=to==="9999-12-31"?today():to;
+  let guard=0; while(d<=end&&guard++<120){ days.push(d); d=addDays(d,1); }
+  const vals=days.map(x=>list.filter(c=>c.completionDate===x).reduce((s,c)=>s+num(c.boxes),0));
+  if(days.length>1) areaLine(document.getElementById("chartPerDay"),days.map(fmtShort),vals,"var(--green)");
+  else hBars(document.getElementById("chartPerDay"),days.map((x,i)=>({label:fmt(x),value:vals[i]})),"var(--green)");
+}
+
+/* ----- export & admin ----- */
+function renderExport(){
+  document.getElementById("emailChips").innerHTML=(state.config.recipients||[]).map((e,i)=>
+    `<span class="chip">${esc(e)}<button data-rm="${i}" aria-label="Remove ${esc(e)}">×</button></span>`).join("")
+    ||`<span style="font-size:12px;color:var(--ink-3)">No recipients yet.</span>`;
+  document.getElementById("emailChips").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{
+    if(!can("email")) return toast("Managers and administrators manage the distribution list.",true);
+    state.config.recipients.splice(Number(b.dataset.rm),1); Store.putConfig();
+  });
+  document.getElementById("schedDaily").value=state.config.daily||"off";
+  document.getElementById("schedDailyTime").value=state.config.dailyTime||"07:00";
+  document.getElementById("schedWeekly").value=state.config.weekly||"off";
+  document.getElementById("schedWeeklyDay").value=state.config.weeklyDay||"Monday";
+  document.getElementById("schedWeeklyTime").value=state.config.weeklyTime||"08:00";
+}
+function renderAdmin(){
+  document.getElementById("thrY").value=state.config.yellow;
+  document.getElementById("thrR").value=state.config.red;
+  document.getElementById("siteName").value=state.config.subtitle||"";
+  document.getElementById("empChips").innerHTML=(state.config.employees||[]).map((e,i)=>
+    `<span class="chip">${esc(e)}<button data-rm="${i}" aria-label="Remove ${esc(e)}">×</button></span>`).join("")
+    ||`<span style="font-size:12px;color:var(--ink-3)">No employees added yet.</span>`;
+  document.getElementById("empChips").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{
+    if(!can("config")) return toast("Only administrators change the roster.",true);
+    state.config.employees.splice(Number(b.dataset.rm),1); Store.putConfig();
+  });
+  const perms=[
+    ["View dashboard and reports","Employee"],["Log completed work","Employee"],
+    ["Log and edit receipts","Supervisor"],["Export reports to Excel","Supervisor"],
+    ["Delete completion entries","Manager"],["Manage email recipients and schedules","Manager"],
+    ["Change thresholds and roster","Administrator"],["Erase all data","Administrator"]
+  ];
+  document.getElementById("tblRoles").innerHTML=
+    `<thead><tr><th>Action</th><th>Employee</th><th>Supervisor</th><th>Manager</th><th>Administrator</th></tr></thead><tbody>`+
+    perms.map(([label,min])=>`<tr><td style="white-space:normal">${label}</td>`+
+      ["Employee","Supervisor","Manager","Administrator"].map(r=>
+        `<td>${RANK[r]>=RANK[min]?'<span class="pill g">Yes</span>':'<span class="pill n">No</span>'}</td>`).join("")+
+      `</tr>`).join("")+`</tbody>`;
+}
+function applyPerms(){
+  document.querySelectorAll("[data-perm]").forEach(el=>{ el.disabled=!can(el.dataset.perm); });
+  document.getElementById("rSave").disabled=!can("logReceipt");
+  document.getElementById("cSave").disabled=!can("logCompletion");
+  document.getElementById("cfgSave").disabled=!can("config");
+  document.getElementById("empAdd").disabled=!can("config");
+  document.getElementById("wipeBtn").disabled=!can("wipe");
+  document.getElementById("seedBtn").disabled=!can("config");
+  document.getElementById("restoreBtn").disabled=!can("config");
+  document.getElementById("schedSave").disabled=!can("email");
+  document.getElementById("emailAdd").disabled=!can("email");
+  document.querySelectorAll("[data-export]").forEach(b=>b.disabled=!can("export"));
+  ["expReceipts","expCompletions","expOutstanding","expAging","expProductivity"].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.disabled=!can("export");
+  });
+}
+function applyConfig(){
+  document.getElementById("siteSub").textContent=state.config.subtitle||"Warehouse operations";
+}
+
+/* ---------- detail dialog ---------- */
+function showDate(d){
+  const r=state.receipts[d]; if(!r) return;
+  const cs=Object.values(state.completions).filter(c=>c.receiptDate===d).sort((a,b)=>a.completionDate.localeCompare(b.completionDate));
+  const done=cs.reduce((s,c)=>s+num(c.boxes),0), out=Math.max(0,num(r.boxes)-done), days=Math.max(0,dayDiff(d,today()));
+  document.getElementById("dlgTitle").textContent="Receipt date "+fmt(d);
+  document.getElementById("dlgBody").innerHTML=
+    `<div class="tot" style="margin-bottom:14px">
+      <div>Received<b>${num(r.boxes)}</b></div><div>Completed<b>${done}</b></div>
+      <div>Outstanding<b>${out}</b></div><div>Days open<b>${days}</b></div>
+      <div>Status<b><span class="pill ${CLS[out>0?statusOf(days):"Closed"]}">${out>0?statusOf(days):"Closed"}</span></b></div></div>
+     ${r.enteredBy?`<p style="margin:0 0 4px;color:var(--ink-2)">Entered by ${esc(r.enteredBy)}</p>`:""}
+     ${r.notes?`<p style="margin:0 0 14px;color:var(--ink-2)">${esc(r.notes)}</p>`:""}
+     <h3 style="margin-bottom:6px">Work charged to this date</h3>
+     <div class="tablewrap"><table><thead><tr><th>Completed on</th><th>Employee</th><th class="num">Boxes</th><th class="num">Days after receipt</th></tr></thead><tbody>`+
+     (cs.length?cs.map(c=>`<tr><td>${fmt(c.completionDate)}</td><td>${esc(c.employee)}</td><td class="num">${num(c.boxes)}</td><td class="num">${dayDiff(d,c.completionDate)}</td></tr>`).join("")
+      :`<tr><td colspan="4" style="color:var(--ink-3)">No work logged against this date yet.</td></tr>`)+
+     `</tbody></table></div>`;
+  document.getElementById("dlg").showModal();
+}
+
+/* ---------- export ---------- */
+function csv(rowsArr){
+  return rowsArr.map(r=>r.map(v=>{
+    const s=String(v??"");
+    return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  }).join(",")).join("\r\n");
+}
+async function download(filename,text){
+  if(!can("export")) return toast("Supervisors and above can export.",true);
+  let dl=null;
+  try{ if(window.claude&&claude.use) dl=await claude.use("downloads"); }catch(e){}
+  if(dl){
+    try{ await dl.save({filename,data:text}); toast("Saved "+filename); return; }
+    catch(e){ toast("The download was declined.",true); return; }
+  }
+  try{
+    const blob=new Blob([text],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast("Saved "+filename);
+  }catch(e){
+    document.getElementById("dlgTitle").textContent=filename;
+    document.getElementById("dlgBody").innerHTML=`<p style="margin-top:0;color:var(--ink-2)">Copy this into a spreadsheet.</p><textarea class="mono" style="min-height:300px">${esc(text)}</textarea>`;
+    document.getElementById("dlg").showModal();
+  }
+}
+function doExport(kind){
+  const R=rows(), stamp=today();
+  if(kind==="outstanding"){
+    const d=[["Receipt Date","Boxes Received","Boxes Completed","Outstanding Boxes","Percent Complete","Days Open","Status","Entered By","Notes"]];
+    R.filter(r=>state.ui.oFilter==="all"||r.outstanding>0).forEach(r=>d.push([fmt(r.date),r.received,r.completed,r.outstanding,r.pct+"%",r.days,r.status,r.enteredBy,r.notes]));
+    return download("outstanding-work-"+stamp+".csv",csv(d));
+  }
+  if(kind==="aging"){
+    const d=[["Receipt Date","Outstanding Boxes","Age In Days","Priority"]];
+    R.filter(r=>r.outstanding>0).sort((a,b)=>b.days-a.days)
+      .forEach(r=>d.push([fmt(r.date),r.outstanding,r.days,r.status==="Red"?"High":r.status==="Yellow"?"Medium":"Normal"]));
+    return download("aging-report-"+stamp+".csv",csv(d));
+  }
+  if(kind==="productivity"){
+    const {rows:P}=productivityData(), [,,label]=periodRange();
+    const d=[["Period",label],[],["Employee","Boxes Completed","Days Worked","Average Per Day","Entries","Percent Of Team Output"]];
+    P.forEach(r=>d.push([r.employee,r.boxes,r.daysWorked,r.avgPerDay.toFixed(1),r.entries,r.share.toFixed(1)+"%"]));
+    return download("productivity-"+stamp+".csv",csv(d));
+  }
+  if(kind==="receipts"){
+    const d=[["Receipt Date","Boxes Received","Entered By","Notes"]];
+    R.forEach(r=>d.push([fmt(r.date),r.received,r.enteredBy,r.notes]));
+    return download("returns-received-"+stamp+".csv",csv(d));
+  }
+  if(kind==="completions"){
+    const d=[["Completion Date","Receipt Date Worked","Boxes Completed","Employee","Notes"]];
+    Object.values(state.completions).sort((a,b)=>a.completionDate.localeCompare(b.completionDate))
+      .forEach(c=>d.push([fmt(c.completionDate),fmt(c.receiptDate),num(c.boxes),c.employee,c.notes]));
+    return download("returns-completed-"+stamp+".csv",csv(d));
+  }
+  if(kind==="backup"){
+    return download("returns-backup-"+stamp+".json",JSON.stringify({receipts:state.receipts,completions:state.completions,config:state.config},null,2));
+  }
+}
+
+/* ---------- email preview ---------- */
+function mailPreview(){
+  const R=rows(), open=R.filter(r=>r.outstanding>0), t=today();
+  const tot=open.reduce((s,r)=>s+r.outstanding,0);
+  const compToday=Object.values(state.completions).filter(c=>c.completionDate===t).reduce((s,c)=>s+num(c.boxes),0);
+  document.getElementById("dlgTitle").textContent="Daily outstanding report";
+  document.getElementById("dlgBody").innerHTML=
+    `<p style="margin-top:0;color:var(--ink-2)"><b>To:</b> ${(state.config.recipients||[]).map(esc).join(", ")||"no recipients set"}<br>
+     <b>Subject:</b> Returns outstanding — ${fmt(t)}</p>
+     <p>${tot.toLocaleString()} boxes open across ${open.length} receipt dates. ${compToday} boxes completed today.</p>
+     <div class="tablewrap"><table><thead><tr><th>Receipt date</th><th class="num">Outstanding</th><th class="num">Days open</th><th>Status</th></tr></thead><tbody>`+
+     (open.slice(0,10).map(r=>`<tr><td>${fmt(r.date)}</td><td class="num">${r.outstanding}</td><td class="num">${r.days}</td><td><span class="pill ${CLS[r.status]}">${r.status}</span></td></tr>`).join("")||`<tr><td colspan="4">Backlog is clear.</td></tr>`)+
+     `</tbody></table></div>`;
+  document.getElementById("dlg").showModal();
+}
+
+/* ---------- sample data ---------- */
+function seed(){
+  const names=["Alvarez, M.","Boateng, K.","Nguyen, T.","Patel, R.","Ruiz, D.","Whitfield, J."];
+  const R={},C={}; let n=0;
+  const t=today();
+  for(let i=21;i>=0;i--){
+    const d=addDays(t,-i), dow=parse(d).getDay();
+    if(dow===0) continue;
+    const boxes=dow===1?90+Math.floor(Math.random()*70):45+Math.floor(Math.random()*60);
+    R[d]={date:d,boxes,enteredBy:"Receiving dock",notes:dow===1?"Weekend carrier backlog":""};
+  }
+  const dates=Object.keys(R).sort();
+  const remaining={}; dates.forEach(d=>remaining[d]=R[d].boxes);
+  dates.forEach(day=>{
+    // each working day, chip away at the oldest open dates
+    let capacity=190+Math.floor(Math.random()*90);
+    const age=dayDiff(day,t);
+    if(age<1) capacity=Math.floor(capacity*0.45);
+    for(const d of dates){
+      if(d>day||remaining[d]<=0||capacity<=0) continue;
+      const who=names[Math.floor(Math.random()*names.length)];
+      const take=Math.min(remaining[d],capacity,25+Math.floor(Math.random()*45));
+      remaining[d]-=take; capacity-=take; n++;
+      const id="c"+String(n).padStart(4,"0");
+      C[id]={id,completionDate:day,receiptDate:d,boxes:take,employee:who,notes:""};
+      if(Math.random()<0.35) break;
+    }
+  });
+  state.config.employees=names;
+  Store.putConfig();
+  Store.bulk(R,C);
+  toast("Sample data loaded");
+}
+
+/* ---------- ui plumbing ---------- */
+function msg(id,kind,text){
+  const el=document.getElementById(id);
+  el.className="msg show "+kind; el.textContent=text;
+  if(kind==="ok") setTimeout(()=>el.classList.remove("show"),4000);
+}
+function hideMsg(id){ document.getElementById(id).classList.remove("show"); }
+let toastTimer;
+function toast(text,bad){
+  const el=document.getElementById("toast");
+  el.textContent=text; el.classList.toggle("bad",!!bad); el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
+}
+
+function wire(){
+  buildNav();
+  document.getElementById("menuBtn").onclick=()=>document.getElementById("nav").classList.toggle("open");
+  document.getElementById("dlgClose").onclick=()=>document.getElementById("dlg").close();
+  document.getElementById("themeBtn").onclick=()=>{
+    const cur=document.documentElement.getAttribute("data-theme");
+    const next=cur==="dark"?"light":cur==="light"?"":"dark";
+    if(next) document.documentElement.setAttribute("data-theme",next);
+    else document.documentElement.removeAttribute("data-theme");
+    try{ localStorage.setItem("rp-theme",next); }catch(e){}
+  };
+  try{ const th=localStorage.getItem("rp-theme"); if(th) document.documentElement.setAttribute("data-theme",th); }catch(e){}
+
+  const who=document.getElementById("whoName"), role=document.getElementById("whoRole");
+  try{
+    state.user=localStorage.getItem("rp-user")||""; who.value=state.user;
+    const r=localStorage.getItem("rp-role"); if(r&&RANK[r]){ state.role=r; role.value=r; }
+  }catch(e){}
+  who.oninput=()=>{ state.user=who.value; try{localStorage.setItem("rp-user",who.value);}catch(e){} };
+  role.onchange=()=>{ state.role=role.value; try{localStorage.setItem("rp-role",role.value);}catch(e){} renderAll(); };
+
+  // received
+  document.getElementById("rDate").value=today();
+  document.getElementById("rSave").onclick=()=>{
+    hideMsg("rMsg");
+    const date=document.getElementById("rDate").value;
+    const boxes=Number(document.getElementById("rBoxes").value);
+    if(!date) return msg("rMsg","err","Pick the date the boxes were received.");
+    if(!Number.isFinite(boxes)||boxes<=0) return msg("rMsg","err","Boxes received must be a whole number above zero.");
+    const existing=state.receipts[date];
+    if(existing){
+      const done=num(existing.boxes)-remainingFor(date);
+      if(boxes<done) return msg("rMsg","err",done+" boxes are already completed against "+fmt(date)+". The receipt can't be lower than that.");
+      if(!confirm("A receipt for "+fmt(date)+" already exists ("+existing.boxes+" boxes). Replace it with "+boxes+"?")) return;
+    }
+    Store.putReceipt({date,boxes,enteredBy:document.getElementById("rBy").value||state.user||"",
+      notes:document.getElementById("rNotes").value||"",updated:new Date().toISOString()});
+    msg("rMsg","ok",(existing?"Updated ":"Saved ")+boxes+" boxes for "+fmt(date)+".");
+    document.getElementById("rBoxes").value=""; document.getElementById("rNotes").value="";
+    state.ui.calMonth=date.slice(0,7);
+  };
+  document.getElementById("rClear").onclick=()=>{
+    ["rBoxes","rBy","rNotes"].forEach(i=>document.getElementById(i).value="");
+    document.getElementById("rDate").value=today(); hideMsg("rMsg");
+  };
+  document.getElementById("calPrev").onclick=()=>{ const[y,m]=state.ui.calMonth.split("-").map(Number); const d=new Date(y,m-2,1); state.ui.calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1); renderAll(); };
+  document.getElementById("calNext").onclick=()=>{ const[y,m]=state.ui.calMonth.split("-").map(Number); const d=new Date(y,m,1); state.ui.calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1); renderAll(); };
+  document.getElementById("calToday").onclick=()=>{ state.ui.calMonth=today().slice(0,7); renderAll(); };
+  document.getElementById("expReceipts").onclick=()=>doExport("receipts");
+
+  // completed
+  document.getElementById("cDate").value=today();
+  document.getElementById("cReceipt").onchange=updateRemainHint;
+  document.getElementById("cSave").onclick=()=>{
+    hideMsg("cMsg");
+    const completionDate=document.getElementById("cDate").value;
+    const receiptDate=document.getElementById("cReceipt").value;
+    const boxes=Number(document.getElementById("cBoxes").value);
+    const employee=document.getElementById("cEmp").value.trim()||state.user.trim();
+    if(!completionDate) return msg("cMsg","err","Pick the date this work was done.");
+    if(!receiptDate) return msg("cMsg","err","Pick the receipt date these boxes came from.");
+    if(!Number.isFinite(boxes)||boxes<=0) return msg("cMsg","err","Boxes completed must be a whole number above zero.");
+    if(completionDate<receiptDate) return msg("cMsg","err","Work can't be completed before the boxes arrived on "+fmt(receiptDate)+".");
+    const rem=remainingFor(receiptDate);
+    if(boxes>rem) return msg("cMsg","err","Only "+rem+" boxes remain open from "+fmt(receiptDate)+". Enter "+rem+" or less.");
+    if(!employee) return msg("cMsg","err","Enter the employee who did the work.");
+    const id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    Store.putCompletion({id,completionDate,receiptDate,boxes,employee,notes:document.getElementById("cNotes").value||""});
+    if(!(state.config.employees||[]).includes(employee)&&can("config")){
+      state.config.employees=[...(state.config.employees||[]),employee].sort(); Store.putConfig();
+    }
+    const left=rem-boxes;
+    msg("cMsg","ok",boxes+" boxes charged to "+fmt(receiptDate)+". "+(left>0?left+" still open from that date.":"That date is now fully worked."));
+    document.getElementById("cBoxes").value=""; document.getElementById("cNotes").value="";
+  };
+  document.getElementById("cClear").onclick=()=>{
+    ["cBoxes","cNotes"].forEach(i=>document.getElementById(i).value="");
+    document.getElementById("cDate").value=today(); document.getElementById("cReceipt").value=""; hideMsg("cMsg"); updateRemainHint();
+  };
+  document.getElementById("cSearch").oninput=e=>{ state.ui.cSearch=e.target.value; renderAll(); };
+  document.getElementById("expCompletions").onclick=()=>doExport("completions");
+
+  // outstanding
+  document.getElementById("oFilter").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    state.ui.oFilter=b.dataset.f;
+    document.getElementById("oFilter").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    renderAll();
+  });
+  document.getElementById("oFrom").onchange=e=>{state.ui.oFrom=e.target.value;renderAll();};
+  document.getElementById("oTo").onchange=e=>{state.ui.oTo=e.target.value;renderAll();};
+  document.getElementById("expOutstanding").onclick=()=>doExport("outstanding");
+
+  // aging
+  document.getElementById("aSort").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    state.ui.aSort=b.dataset.s;
+    document.getElementById("aSort").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    renderAll();
+  });
+  document.getElementById("expAging").onclick=()=>doExport("aging");
+
+  // productivity
+  document.getElementById("pAnchor").value=today();
+  document.getElementById("pRange").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    state.ui.pRange=b.dataset.r;
+    document.getElementById("pRange").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    renderAll();
+  });
+  document.getElementById("pAnchor").onchange=e=>{state.ui.pAnchor=e.target.value||today();renderAll();};
+  document.getElementById("expProductivity").onclick=()=>doExport("productivity");
+
+  // export & email
+  document.querySelectorAll("[data-export]").forEach(b=>b.onclick=()=>doExport(b.dataset.export));
+  document.getElementById("emailAdd").onclick=()=>{
+    const i=document.getElementById("emailNew"), v=i.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return toast("Enter a valid email address.",true);
+    state.config.recipients=[...(state.config.recipients||[]),v]; i.value=""; Store.putConfig(); toast("Added "+v);
+  };
+  document.getElementById("schedSave").onclick=()=>{
+    Object.assign(state.config,{
+      daily:document.getElementById("schedDaily").value, dailyTime:document.getElementById("schedDailyTime").value,
+      weekly:document.getElementById("schedWeekly").value, weeklyDay:document.getElementById("schedWeeklyDay").value,
+      weeklyTime:document.getElementById("schedWeeklyTime").value});
+    Store.putConfig(); toast("Schedule saved");
+  };
+  document.getElementById("previewMail").onclick=mailPreview;
+
+  // admin
+  document.getElementById("cfgSave").onclick=()=>{
+    const y=Number(document.getElementById("thrY").value), r=Number(document.getElementById("thrR").value);
+    if(!(y>=1&&r>y)) return msg("aMsg","err","Red must be a larger number of days than yellow.");
+    Object.assign(state.config,{yellow:y,red:r,subtitle:document.getElementById("siteName").value.trim()||"Warehouse operations"});
+    Store.putConfig(); msg("aMsg","ok","Settings saved.");
+  };
+  document.getElementById("empAdd").onclick=()=>{
+    const i=document.getElementById("empNew"), v=i.value.trim();
+    if(!v) return;
+    if((state.config.employees||[]).includes(v)) return toast("That name is already on the roster.",true);
+    state.config.employees=[...(state.config.employees||[]),v].sort(); i.value=""; Store.putConfig();
+  };
+  document.getElementById("seedBtn").onclick=()=>{
+    if(Object.keys(state.receipts).length&&!confirm("Sample data replaces everything currently stored. Continue?")) return;
+    seed();
+  };
+  document.getElementById("restoreBtn").onclick=()=>document.getElementById("restoreFile").click();
+  document.getElementById("restoreFile").onchange=e=>{
+    const f=e.target.files[0]; e.target.value=""; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      let j; try{ j=JSON.parse(rd.result); }catch(err){ return msg("aMsg","err","That file isn't a valid backup."); }
+      if(!j||typeof j.receipts!=="object"||typeof j.completions!=="object") return msg("aMsg","err","That file isn't a portal backup.");
+      if(!confirm("Restore "+Object.keys(j.receipts).length+" receipts and "+Object.keys(j.completions).length+" completions? This replaces everything currently stored.")) return;
+      if(j.config&&typeof j.config==="object"){ state.config={...state.config,...j.config}; Store.putConfig(); }
+      Store.bulk(j.receipts,j.completions);
+      msg("aMsg","ok","Backup restored.");
+    };
+    rd.readAsText(f);
+  };
+  document.getElementById("wipeBtn").onclick=()=>{
+    if(!confirm("Erase every receipt and completion? Download a backup first if you need one.")) return;
+    Store.wipe(); msg("aMsg","ok","All records erased.");
+  };
+}
+
+wire();
+applyConfig();
+renderAll();
+Store.init();
+</script>
+</body>
+</html>
